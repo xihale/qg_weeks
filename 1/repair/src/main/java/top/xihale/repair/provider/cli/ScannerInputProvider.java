@@ -5,24 +5,51 @@ import top.xihale.repair.provider.InputProvider;
 import java.util.Scanner;
 
 public final class ScannerInputProvider implements InputProvider {
-    private Scanner scanner;
+    private final Scanner scanner;
+
+    public ScannerInputProvider(Scanner scanner) {
+        this.scanner = scanner;
+    }
 
     @Override
     public int getInt(int min, int max) {
-        var i = Integer.parseInt(getString("\\d"));
-        if (!(min <= i && i <= max)) {
-            throw new IllegalArgumentException();
+        while (true) {
+            String str = scanner.nextLine().trim();
+            try {
+                int i = Integer.parseInt(str);
+                if (i >= min && i <= max) {
+                    return i;
+                } else {
+                    System.out.printf("请输入 %d 到 %d 之间的整数: ", min, max);
+                }
+            } catch (NumberFormatException e) {
+                System.out.print("输入格式错误，请输入有效的整数: ");
+            }
         }
-        return i;
     }
 
     @Override
     public String getString(String regex) {
-        var str = scanner.nextLine();
-        if(!str.matches(regex)) {
-            throw new IllegalArgumentException();
+        while (true) {
+            String str = scanner.nextLine().trim();
+            if (regex == null || regex.isEmpty() || str.matches(regex)) {
+                return str;
+            }
+            System.out.print("输入格式不符合要求，请重新输入: ");
         }
-        return str;
+    }
+
+    public String getString(String regex, boolean allowEmpty) {
+        while (true) {
+            String str = scanner.nextLine().trim();
+            if (allowEmpty && str.isEmpty()) {
+                return str;
+            }
+            if (regex == null || regex.isEmpty() || str.matches(regex)) {
+                return str;
+            }
+            System.out.print("输入格式不符合要求，请重新输入: ");
+        }
     }
 
     @Override

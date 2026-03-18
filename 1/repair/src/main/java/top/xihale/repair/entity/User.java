@@ -8,6 +8,8 @@ import top.xihale.repair.enums.RoleEnum;
 
 @Data
 @Table("sys_user")
+@lombok.NoArgsConstructor
+@lombok.AllArgsConstructor
 public class User {
     @Id(keyType = KeyType.Auto)
     private Integer id;
@@ -21,5 +23,11 @@ public class User {
     private String room;
 
     public User(String account, String hashedPassword, String phoneNumber, RoleEnum role, String building, String room) {
+        this.account = account;
+        this.hashedPassword = hashedPassword;
+        this.phoneNumber = phoneNumber;
+        this.role = role;
+        this.building = building;
+        this.room = room;
     }
 }
