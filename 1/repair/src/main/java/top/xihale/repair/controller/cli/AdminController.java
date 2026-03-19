@@ -12,17 +12,16 @@ import java.util.List;
 
 public final class AdminController extends AuthorizedController {
 
-  public AdminController(InputProvider inputProvider, User user, UserService userService, RepairOrderService orderService) {
-    super(inputProvider, user, userService, orderService);
-    setRoutes(
-        route("查看所有报修单", this::handleViewAllOrders),
-        route("查看报修单详情", this::handleViewOrderDetail),
-        route("更新报修单状态", this::handleUpdateOrderStatus),
-        route("删除报修单", this::handleDeleteOrder),
-        route("修改密码", this::handleUpdatePassword),
-        route("退出", this::handleExit)
-    );
-  }
+    public AdminController(InputProvider inputProvider, User user, UserService userService, RepairOrderService orderService) {
+        super(inputProvider, user, userService, orderService);
+        setRoutes(
+            route("查看所有报修单", this::handleViewAllOrders),
+            route("查看报修单详情", this::handleViewOrderDetail),
+            route("更新报修单状态", this::handleUpdateOrderStatus),
+            route("删除报修单", this::handleDeleteOrder),
+            route("修改密码", this::handleUpdatePassword)
+        );
+    }
 
   private void handleViewAllOrders() {
     System.out.println("--- 所有报修单 ---");

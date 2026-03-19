@@ -16,6 +16,7 @@ public class Main {
             UserService userService = new UserService();
             AuthController authController = new AuthController(inputProvider, userService);
             authController.start();
+            System.out.println("AuthController finished");
         } catch (Exception e) {
             System.err.println("系统异常退出: " + e.getMessage());
             e.printStackTrace();

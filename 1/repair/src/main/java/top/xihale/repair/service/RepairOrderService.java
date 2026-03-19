@@ -16,11 +16,7 @@ public class RepairOrderService {
     private final RepairOrderMapper orderMapper = MyBatisUtil.getRepairOrderMapper();
 
     public void createOrder(String studentAccount, String deviceType, String description) {
-        RepairOrder order = new RepairOrder();
-        order.setStudentAccount(studentAccount);
-        order.setDeviceType(deviceType);
-        order.setDescription(description);
-        order.setStatus(OrderStatusEnum.PENDING);
+        RepairOrder order = new RepairOrder(studentAccount, deviceType, description, OrderStatusEnum.PENDING);
         orderMapper.insert(order);
     }
 

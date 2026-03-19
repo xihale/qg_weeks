@@ -7,30 +7,30 @@ import top.xihale.repair.provider.InputProvider;
 import top.xihale.repair.service.RepairOrderService;
 import top.xihale.repair.service.UserService;
 import top.xihale.repair.utils.ConsoleUtil;
+import top.xihale.repair.utils.ValidationUtil;
 
 import java.util.List;
 
 public final class StudentController extends AuthorizedController {
 
-  public StudentController(InputProvider inputProvider, User user, UserService userService, RepairOrderService orderService) {
-    super(inputProvider, user, userService, orderService);
-    setRoutes(
-        route("绑定/修改宿舍", this::handleBindDormitory),
-        route("创建报修单", this::handleCreateOrder),
-        route("查看我的报修记录", this::handleViewMyOrders),
-        route("取消报修单", this::handleCancelOrder),
-        route("更新个人信息", this::handleUpdateUserInfo),
-        route("修改密码", this::handleUpdatePassword),
-        route("退出", this::handleExit)
-    );
-  }
+    public StudentController(InputProvider inputProvider, User user, UserService userService, RepairOrderService orderService) {
+        super(inputProvider, user, userService, orderService);
+        setRoutes(
+            route("绑定/修改宿舍", this::handleBindDormitory),
+            route("创建报修单", this::handleCreateOrder),
+            route("查看我的报修记录", this::handleViewMyOrders),
+            route("取消报修单", this::handleCancelOrder),
+            route("更新个人信息", this::handleUpdateUserInfo),
+            route("修改密码", this::handleUpdatePassword)
+        );
+    }
 
   private void handleBindDormitory() {
     System.out.println("--- 绑定/修改宿舍 ---");
     System.out.print("请输入新的楼栋(例如A1): ");
-    String building = inputProvider.getString("^[a-zA-Z0-9#-]{1,20}$", false);
+    String building = inputProvider.getString(ValidationUtil.REGEX_BUILDING, false);
     System.out.print("请输入新的房间号(例如101): ");
-    String room = inputProvider.getString("^[a-zA-Z0-9#-]{1,20}$", false);
+    String room = inputProvider.getString(ValidationUtil.REGEX_ROOM, false);
 
     try {
       userService.updateUserInfo(currentUser.getId(), currentUser.getPhoneNumber(), building, room);
@@ -116,11 +116,11 @@ public final class StudentController extends AuthorizedController {
   private void handleUpdateUserInfo() {
     System.out.println("--- 更新个人信息 ---");
     System.out.print("请输入新手机号(留空保持不变): ");
-    String phone = inputProvider.getString("^(1[3-9]\\d{9})?$", true);
+    String phone = inputProvider.getString("^(" + ValidationUtil.REGEX_PHONE_NUMBER + ")?$", true);
     System.out.print("请输入新楼栋(留空保持不变): ");
-    String building = inputProvider.getString("^([a-zA-Z0-9#-]{1,20})?$", true);
+    String building = inputProvider.getString("^(" + ValidationUtil.REGEX_BUILDING + ")?$", true);
     System.out.print("请输入新房间号(留空保持不变): ");
-    String room = inputProvider.getString("^([a-zA-Z0-9#-]{1,20})?$", true);
+    String room = inputProvider.getString("^(" + ValidationUtil.REGEX_ROOM + ")?$", true);
 
     try {
       boolean updated = userService.updateUserInfo(currentUser.getId(), phone, building, room);

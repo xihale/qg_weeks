@@ -24,11 +24,11 @@ public abstract class AuthorizedController extends BaseController {
   protected void handleUpdatePassword() {
     System.out.println("--- 修改密码 ---");
     System.out.print("请输入原密码: ");
-    String oldPwd = inputProvider.getString("^.{6,}$", false);
+    String oldPwd = inputProvider.getString(top.xihale.repair.utils.ValidationUtil.REGEX_PASSWORD, false);
     System.out.print("请输入新密码(至少6位): ");
-    String newPwd = inputProvider.getString("^.{6,}$", false);
+    String newPwd = inputProvider.getString(top.xihale.repair.utils.ValidationUtil.REGEX_PASSWORD, false);
     System.out.print("请确认新密码: ");
-    String confirmPwd = inputProvider.getString("^.{6,}$", false);
+    String confirmPwd = inputProvider.getString(top.xihale.repair.utils.ValidationUtil.REGEX_PASSWORD, false);
 
     if (!newPwd.equals(confirmPwd)) {
       System.out.println("两次新密码输入不一致。");
@@ -48,8 +48,10 @@ public abstract class AuthorizedController extends BaseController {
     }
   }
 
-  protected void handleExit() {
+  @Override
+  protected void exit() {
     System.out.println("返回上一级...");
-    exit();
+    super.exit();
   }
+
 }

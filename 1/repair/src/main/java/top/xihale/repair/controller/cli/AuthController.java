@@ -5,28 +5,29 @@ import top.xihale.repair.enums.RoleEnum;
 import top.xihale.repair.provider.InputProvider;
 import top.xihale.repair.service.RepairOrderService;
 import top.xihale.repair.service.UserService;
+import top.xihale.repair.utils.MenuUtil;
+import top.xihale.repair.utils.ValidationUtil;
 
 public final class AuthController extends BaseController {
 
   private final UserService userService;
   private final RepairOrderService orderService = new RepairOrderService();
 
-  public AuthController(InputProvider inputProvider, UserService userService) {
-    super(inputProvider);
-    this.userService = userService;
-    setRoutes(
-        route("登录", this::handleLogin),
-        route("注册", this::handleRegister),
-        route("退出", this::handleExit)
-    );
-  }
+    public AuthController(InputProvider inputProvider, UserService userService) {
+        super(inputProvider);
+        this.userService = userService;
+        setRoutes(
+            route("登录", this::handleLogin),
+            route("注册", this::handleRegister)
+        );
+    }
 
   private void handleLogin() {
     System.out.println("--- 登录 ---");
     System.out.print("请输入账号(4-20位字符): ");
-    String account = inputProvider.getString("^[a-zA-Z0-9_]{4,20}$", false);
+    String account = inputProvider.getString(ValidationUtil.REGEX_ACCOUNT, false);
     System.out.print("请输入密码(至少6位): ");
-    String password = inputProvider.getString("^.{6,}$", false);
+    String password = inputProvider.getString(ValidationUtil.REGEX_PASSWORD, false);
 
     try {
       User user = userService.login(account, password);
@@ -44,20 +45,19 @@ public final class AuthController extends BaseController {
 
   private void handleRegister() {
     System.out.println("--- 注册 ---");
-    System.out.print("请选择角色 (1.学生 2.维修人员): ");
-    int roleCode = inputProvider.getInt(1, 2);
-
-    RoleEnum role;
-    try {
-      role = RoleEnum.fromCode(roleCode);
-    } catch (Exception e) {
-      System.out.println("无效的角色选择。");
+    var roleOptions = java.util.List.of("学生", "维修人员");
+    int roleChoice = MenuUtil.showMenuAndGetChoice(inputProvider, roleOptions, "取消");
+    
+    // 如果用户选择取消
+    if (roleChoice == -1) {
       return;
     }
+    
+    RoleEnum role = roleChoice == 0 ? RoleEnum.STUDENT : RoleEnum.ADMIN;
 
-    String accountRegex = role == RoleEnum.STUDENT ? "^(3125|3225)\\d{6}$" : "^0025\\d{6}$";
-    String roleName = role == RoleEnum.STUDENT ? "学号" : "工号";
-    String accountPrompt = role == RoleEnum.STUDENT ? "(前缀3125/3225, 10位数字)" : "(前缀0025, 10位数字)";
+    String accountRegex = ValidationUtil.getIdRegexForRole(role);
+    String roleName = ValidationUtil.getIdNameForRole(role);
+    String accountPrompt = ValidationUtil.getIdPromptForRole(role);
 
     System.out.print("请输入" + roleName + accountPrompt + ": ");
     String account = inputProvider.getString(accountRegex, false);
@@ -73,7 +73,7 @@ public final class AuthController extends BaseController {
     }
 
     System.out.print("请输入手机号: ");
-    String phone = inputProvider.getString("^1[3-9]\\d{9}$", false);
+    String phone = inputProvider.getString(ValidationUtil.REGEX_PHONE_NUMBER, false);
 
     String building = "";
     String room = "";
