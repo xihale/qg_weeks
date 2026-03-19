@@ -89,8 +89,4 @@ public final class AuthController extends BaseController {
     }
   }
 
-  private void handleExit() {
-    System.out.println("感谢使用，再见！");
-    exit();
-  }
 }
