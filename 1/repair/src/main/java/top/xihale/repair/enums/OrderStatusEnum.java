@@ -6,14 +6,12 @@ import top.xihale.repair.exception.GeneralException;
 
 @Getter
 public enum OrderStatusEnum {
-
   PENDING(0, "待处理"),
   PROCESSING(1, "处理中"),
   COMPLETED(2, "已完成"),
   CANCELLED(3, "已取消");
 
-  @EnumValue
-  private final Integer code;
+  @EnumValue private final Integer code;
   private final String desc;
 
   OrderStatusEnum(Integer code, String desc) {

@@ -1,5 +1,6 @@
 package top.xihale.repair.controller.cli;
 
+import java.util.List;
 import top.xihale.repair.entity.RepairOrder;
 import top.xihale.repair.entity.User;
 import top.xihale.repair.enums.OrderStatusEnum;
@@ -9,21 +10,22 @@ import top.xihale.repair.service.UserService;
 import top.xihale.repair.utils.ConsoleUtil;
 import top.xihale.repair.utils.ValidationUtil;
 
-import java.util.List;
-
 public final class StudentController extends AuthorizedController {
 
-    public StudentController(InputProvider inputProvider, User user, UserService userService, RepairOrderService orderService) {
-        super(inputProvider, user, userService, orderService);
-        setRoutes(
-            route("绑定/修改宿舍", this::handleBindDormitory),
-            route("创建报修单", this::handleCreateOrder),
-            route("查看我的报修记录", this::handleViewMyOrders),
-            route("取消报修单", this::handleCancelOrder),
-            route("更新个人信息", this::handleUpdateUserInfo),
-            route("修改密码", this::handleUpdatePassword)
-        );
-    }
+  public StudentController(
+      InputProvider inputProvider,
+      User user,
+      UserService userService,
+      RepairOrderService orderService) {
+    super(inputProvider, user, userService, orderService);
+    setRoutes(
+        route("绑定/修改宿舍", this::handleBindDormitory),
+        route("创建报修单", this::handleCreateOrder),
+        route("查看我的报修记录", this::handleViewMyOrders),
+        route("取消报修单", this::handleCancelOrder),
+        route("更新个人信息", this::handleUpdateUserInfo),
+        route("修改密码", this::handleUpdatePassword));
+  }
 
   private void handleBindDormitory() {
     System.out.println("--- 绑定/修改宿舍 ---");
@@ -44,8 +46,10 @@ public final class StudentController extends AuthorizedController {
 
   private void handleCreateOrder() {
     System.out.println("--- 创建报修单 ---");
-    if (currentUser.getBuilding() == null || currentUser.getRoom() == null || 
-        currentUser.getBuilding().isEmpty() || currentUser.getRoom().isEmpty()) {
+    if (currentUser.getBuilding() == null
+        || currentUser.getRoom() == null
+        || currentUser.getBuilding().isEmpty()
+        || currentUser.getRoom().isEmpty()) {
       System.out.println("请先绑定宿舍信息。");
       return;
     }
@@ -69,14 +73,14 @@ public final class StudentController extends AuthorizedController {
       List<RepairOrder> orders = orderService.getOrdersByStudent(currentUser.getAccount());
       ConsoleUtil.printTable(
           orders,
-          new String[]{"ID", "设备", "状态", "创建时间"},
-          o -> new String[]{
-              o.getId().toString(),
-              o.getDeviceType(),
-              o.getStatus().getDesc(),
-              o.getCreateTime().toString()
-          }
-      );
+          new String[] {"ID", "设备", "状态", "创建时间"},
+          o ->
+              new String[] {
+                o.getId().toString(),
+                o.getDeviceType(),
+                o.getStatus().getDesc(),
+                o.getCreateTime().toString()
+              });
     } catch (Exception e) {
       System.out.println("查询失败: " + e.getMessage());
     }
@@ -86,22 +90,27 @@ public final class StudentController extends AuthorizedController {
     try {
       List<RepairOrder> orders = orderService.getOrdersByStudent(currentUser.getAccount());
       // 只能取消待处理的订单
-      List<RepairOrder> pendingOrders = orders.stream()
-          .filter(o -> o.getStatus() == OrderStatusEnum.PENDING)
-          .toList();
+      List<RepairOrder> pendingOrders =
+          orders.stream().filter(o -> o.getStatus() == OrderStatusEnum.PENDING).toList();
 
-      RepairOrder order = ConsoleUtil.selectItemById(
-          inputProvider,
-          "取消报修单",
-          pendingOrders,
-          new String[]{"ID", "设备", "状态", "创建时间"},
-          o -> new String[]{o.getId().toString(), o.getDeviceType(), o.getStatus().getDesc(), o.getCreateTime().toString()},
-          RepairOrder::getId,
-          "请选择要取消的报修单ID"
-      );
+      RepairOrder order =
+          ConsoleUtil.selectItemById(
+              inputProvider,
+              "取消报修单",
+              pendingOrders,
+              new String[] {"ID", "设备", "状态", "创建时间"},
+              o ->
+                  new String[] {
+                    o.getId().toString(),
+                    o.getDeviceType(),
+                    o.getStatus().getDesc(),
+                    o.getCreateTime().toString()
+                  },
+              RepairOrder::getId,
+              "请选择要取消的报修单ID");
 
       if (order == null) return;
-      
+
       boolean success = orderService.cancelOrder(order.getId(), currentUser.getAccount());
       if (success) {
         System.out.println("报修单已取消。");

@@ -1,5 +1,6 @@
 package top.xihale.repair.controller.cli;
 
+import java.util.List;
 import top.xihale.repair.entity.RepairOrder;
 import top.xihale.repair.entity.User;
 import top.xihale.repair.enums.OrderStatusEnum;
@@ -8,20 +9,21 @@ import top.xihale.repair.service.RepairOrderService;
 import top.xihale.repair.service.UserService;
 import top.xihale.repair.utils.ConsoleUtil;
 
-import java.util.List;
-
 public final class AdminController extends AuthorizedController {
 
-    public AdminController(InputProvider inputProvider, User user, UserService userService, RepairOrderService orderService) {
-        super(inputProvider, user, userService, orderService);
-        setRoutes(
-            route("查看所有报修单", this::handleViewAllOrders),
-            route("查看报修单详情", this::handleViewOrderDetail),
-            route("更新报修单状态", this::handleUpdateOrderStatus),
-            route("删除报修单", this::handleDeleteOrder),
-            route("修改密码", this::handleUpdatePassword)
-        );
-    }
+  public AdminController(
+      InputProvider inputProvider,
+      User user,
+      UserService userService,
+      RepairOrderService orderService) {
+    super(inputProvider, user, userService, orderService);
+    setRoutes(
+        route("查看所有报修单", this::handleViewAllOrders),
+        route("查看报修单详情", this::handleViewOrderDetail),
+        route("更新报修单状态", this::handleUpdateOrderStatus),
+        route("删除报修单", this::handleDeleteOrder),
+        route("修改密码", this::handleUpdatePassword));
+  }
 
   private void handleViewAllOrders() {
     System.out.println("--- 所有报修单 ---");
@@ -29,15 +31,15 @@ public final class AdminController extends AuthorizedController {
       List<RepairOrder> orders = orderService.getAllOrders();
       ConsoleUtil.printTable(
           orders,
-          new String[]{"ID", "学生账号", "设备", "状态", "创建时间"},
-          o -> new String[]{
-              o.getId().toString(),
-              o.getStudentAccount(),
-              o.getDeviceType(),
-              o.getStatus().getDesc(),
-              o.getCreateTime().toString()
-          }
-      );
+          new String[] {"ID", "学生账号", "设备", "状态", "创建时间"},
+          o ->
+              new String[] {
+                o.getId().toString(),
+                o.getStudentAccount(),
+                o.getDeviceType(),
+                o.getStatus().getDesc(),
+                o.getCreateTime().toString()
+              });
     } catch (Exception e) {
       System.out.println("查询失败: " + e.getMessage());
     }
@@ -68,24 +70,30 @@ public final class AdminController extends AuthorizedController {
   private void handleUpdateOrderStatus() {
     try {
       List<RepairOrder> orders = orderService.getAllOrders();
-      RepairOrder order = ConsoleUtil.selectItemById(
-          inputProvider,
-          "更新报修单状态",
-          orders,
-          new String[]{"ID", "学生", "设备", "状态"},
-          o -> new String[]{o.getId().toString(), o.getStudentAccount(), o.getDeviceType(), o.getStatus().getDesc()},
-          RepairOrder::getId,
-          "请选择要更新的报修单ID"
-      );
+      RepairOrder order =
+          ConsoleUtil.selectItemById(
+              inputProvider,
+              "更新报修单状态",
+              orders,
+              new String[] {"ID", "学生", "设备", "状态"},
+              o ->
+                  new String[] {
+                    o.getId().toString(),
+                    o.getStudentAccount(),
+                    o.getDeviceType(),
+                    o.getStatus().getDesc()
+                  },
+              RepairOrder::getId,
+              "请选择要更新的报修单ID");
 
       if (order == null) return;
-      
+
       System.out.println("当前状态: " + order.getStatus().getDesc());
       System.out.println("请选择新状态: 0.待处理 1.处理中 2.已完成 3.已取消");
       System.out.print("请输入状态编号: ");
       int statusCode = inputProvider.getInt(0, 3);
       OrderStatusEnum newStatus = OrderStatusEnum.fromCode(statusCode);
-      
+
       boolean success = orderService.updateOrderStatus(order.getId(), newStatus);
       if (success) {
         System.out.println("报修单状态更新成功。");
@@ -100,18 +108,24 @@ public final class AdminController extends AuthorizedController {
   private void handleDeleteOrder() {
     try {
       List<RepairOrder> orders = orderService.getAllOrders();
-      RepairOrder order = ConsoleUtil.selectItemById(
-          inputProvider,
-          "删除报修单",
-          orders,
-          new String[]{"ID", "学生", "设备", "状态"},
-          o -> new String[]{o.getId().toString(), o.getStudentAccount(), o.getDeviceType(), o.getStatus().getDesc()},
-          RepairOrder::getId,
-          "请选择要删除的报修单ID"
-      );
+      RepairOrder order =
+          ConsoleUtil.selectItemById(
+              inputProvider,
+              "删除报修单",
+              orders,
+              new String[] {"ID", "学生", "设备", "状态"},
+              o ->
+                  new String[] {
+                    o.getId().toString(),
+                    o.getStudentAccount(),
+                    o.getDeviceType(),
+                    o.getStatus().getDesc()
+                  },
+              RepairOrder::getId,
+              "请选择要删除的报修单ID");
 
       if (order == null) return;
-      
+
       System.out.print("确认要删除该报修单吗？(y/N): ");
       String confirm = inputProvider.getString(".*", true);
       if ("y".equalsIgnoreCase(confirm) || "yes".equalsIgnoreCase(confirm)) {

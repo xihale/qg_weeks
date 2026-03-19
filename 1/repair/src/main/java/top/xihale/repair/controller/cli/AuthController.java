@@ -13,14 +13,11 @@ public final class AuthController extends BaseController {
   private final UserService userService;
   private final RepairOrderService orderService = new RepairOrderService();
 
-    public AuthController(InputProvider inputProvider, UserService userService) {
-        super(inputProvider);
-        this.userService = userService;
-        setRoutes(
-            route("登录", this::handleLogin),
-            route("注册", this::handleRegister)
-        );
-    }
+  public AuthController(InputProvider inputProvider, UserService userService) {
+    super(inputProvider);
+    this.userService = userService;
+    setRoutes(route("登录", this::handleLogin), route("注册", this::handleRegister));
+  }
 
   private void handleLogin() {
     System.out.println("--- 登录 ---");
@@ -32,7 +29,7 @@ public final class AuthController extends BaseController {
     try {
       User user = userService.login(account, password);
       System.out.println("登录成功！欢迎 " + user.getAccount());
-      
+
       if (user.getRole() == RoleEnum.STUDENT) {
         new StudentController(inputProvider, user, userService, orderService).start();
       } else if (user.getRole() == RoleEnum.ADMIN) {
@@ -47,12 +44,12 @@ public final class AuthController extends BaseController {
     System.out.println("--- 注册 ---");
     var roleOptions = java.util.List.of("学生", "维修人员");
     int roleChoice = MenuUtil.showMenuAndGetChoice(inputProvider, roleOptions, "取消");
-    
+
     // 如果用户选择取消
     if (roleChoice == -1) {
       return;
     }
-    
+
     RoleEnum role = roleChoice == 0 ? RoleEnum.STUDENT : RoleEnum.ADMIN;
 
     String accountRegex = ValidationUtil.getIdRegexForRole(role);
@@ -96,5 +93,4 @@ public final class AuthController extends BaseController {
     System.out.println("感谢使用，再见！");
     exit();
   }
-
 }

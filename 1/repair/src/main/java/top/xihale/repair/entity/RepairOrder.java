@@ -14,24 +14,25 @@ import top.xihale.repair.enums.OrderStatusEnum;
 @NoArgsConstructor
 public class RepairOrder {
 
-    @Id(keyType = KeyType.Auto)
-    private Integer id;
+  @Id(keyType = KeyType.Auto)
+  private Integer id;
 
-    private String studentAccount;
-    private String deviceType;
-    private String description;
-    private OrderStatusEnum status;
+  private String studentAccount;
+  private String deviceType;
+  private String description;
+  private OrderStatusEnum status;
 
-    public RepairOrder(String studentAccount, String deviceType, String description, OrderStatusEnum status) {
-        this.studentAccount = studentAccount;
-        this.deviceType = deviceType;
-        this.description = description;
-        this.status = status;
-    }
+  public RepairOrder(
+      String studentAccount, String deviceType, String description, OrderStatusEnum status) {
+    this.studentAccount = studentAccount;
+    this.deviceType = deviceType;
+    this.description = description;
+    this.status = status;
+  }
 
-    @Column(onInsertValue = "now()") // MySQL 插入时执行
-    private LocalDateTime createTime;
+  @Column(onInsertValue = "now()") // MySQL 插入时执行
+  private LocalDateTime createTime;
 
-    @Column(onInsertValue = "now()", onUpdateValue = "now()")
-    private LocalDateTime updateTime;
+  @Column(onInsertValue = "now()", onUpdateValue = "now()")
+  private LocalDateTime updateTime;
 }

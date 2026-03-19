@@ -5,16 +5,18 @@ import top.xihale.repair.provider.InputProvider;
 import top.xihale.repair.service.RepairOrderService;
 import top.xihale.repair.service.UserService;
 
-/**
- * 授权用户的通用控制器基类，承载学生和管理员的共同逻辑。
- */
+/** 授权用户的通用控制器基类，承载学生和管理员的共同逻辑。 */
 public abstract class AuthorizedController extends BaseController {
 
   protected final UserService userService;
   protected final RepairOrderService orderService;
   protected final User currentUser;
 
-  protected AuthorizedController(InputProvider inputProvider, User user, UserService userService, RepairOrderService orderService) {
+  protected AuthorizedController(
+      InputProvider inputProvider,
+      User user,
+      UserService userService,
+      RepairOrderService orderService) {
     super(inputProvider);
     this.currentUser = user;
     this.userService = userService;
@@ -24,11 +26,14 @@ public abstract class AuthorizedController extends BaseController {
   protected void handleUpdatePassword() {
     System.out.println("--- 修改密码 ---");
     System.out.print("请输入原密码: ");
-    String oldPwd = inputProvider.getString(top.xihale.repair.utils.ValidationUtil.REGEX_PASSWORD, false);
+    String oldPwd =
+        inputProvider.getString(top.xihale.repair.utils.ValidationUtil.REGEX_PASSWORD, false);
     System.out.print("请输入新密码(至少6位): ");
-    String newPwd = inputProvider.getString(top.xihale.repair.utils.ValidationUtil.REGEX_PASSWORD, false);
+    String newPwd =
+        inputProvider.getString(top.xihale.repair.utils.ValidationUtil.REGEX_PASSWORD, false);
     System.out.print("请确认新密码: ");
-    String confirmPwd = inputProvider.getString(top.xihale.repair.utils.ValidationUtil.REGEX_PASSWORD, false);
+    String confirmPwd =
+        inputProvider.getString(top.xihale.repair.utils.ValidationUtil.REGEX_PASSWORD, false);
 
     if (!newPwd.equals(confirmPwd)) {
       System.out.println("两次新密码输入不一致。");
@@ -53,5 +58,4 @@ public abstract class AuthorizedController extends BaseController {
     System.out.println("返回上一级...");
     super.exit();
   }
-
 }
